@@ -1,179 +1,91 @@
-# HootHive — Lecture Summarizer, Chapter Notes & Video Q&A
+# HootHive
 
-Upload and manage your lecture recordings with AI-powered chapter generation, study notes, and Q&A — powered by **TwelveLabs AI**.  
+A Streamlit app for turning lecture/video recordings into searchable study
+material using the [TwelveLabs](https://twelvelabs.io) video-AI API: upload
+or link a video, then generate summaries, chapters, highlights, and
+free-form analysis, or search across your videos with natural-language Q&A
+and get back timestamped clips.
 
-## 📌 About
+## Quick start (devcontainer — recommended)
 
-**HootHive** is an AI-powered learning assistant designed for students.  
-Instead of relying on YouTube links, students can **upload their own lecture recordings (in bulk)**, and HootHive will automatically:  
+1. Prereqs: [Docker](https://docs.docker.com/get-docker/), [VS Code](https://code.visualstudio.com/) + the "Dev Containers" extension.
+2. Open this folder in VS Code → "Reopen in Container" when prompted.
+3. `cp .env.example .env` and fill in values (see table below).
+4. Run: `streamlit run app.py` → open http://localhost:8501
 
-- Generate **chapter timestamps** for each lecture  
-- Create **summaries and structured notes**  
-- Build **study packs** (flashcards, quizzes, and PDFs)  
-- Provide a **Q&A interface** to quickly find relevant lecture segments  
-- Share lecture notes, timestamps, and PDFs directly in Discord with **HootBot**  
+## Manual setup (no devcontainer)
 
-Perfect for students who need to manage a **large library of lectures**, HootHive turns raw video files into **organized, searchable, and shareable study material**.  
-
----
-
-## ✨ Key Features
-
-### 🎬 Core Lecture Processing
-- **Bulk Lecture Uploads**: Upload multiple lecture files at once (MP4, MOV, MKV, etc.)  
-- **Automatic Chapter Generation**: AI detects logical breaks (topics, sections) in each lecture  
-- **Lecture Management Dashboard**: View, search, and organize all uploaded lectures  
-- **Video Segmentation**: Export specific sections as downloadable clips  
-
-### 📚 Learning & Study Material Creation
-- **Lecture Summaries**: Short, medium, and detailed summaries for each lecture  
-- **Chapterwise Notes**: Auto-generated notes per topic/section  
-- **Highlight Extraction**: Capture the most important insights and examples  
-- **Study Pack Builder**:
-  - Flashcards (Q/A style)  
-  - Quizzes (MCQs and short-answer)  
-  - Topic-based study guides  
-- **PDF Export**: Bundle notes, summaries, flashcards, and quizzes into downloadable PDFs  
-
-### 🤖 Lecture Q&A Explorer
-- **Natural Language Questions**: e.g., *“Where does the professor explain recursion?”*  
-- **Relevant Segment Retrieval**: Exact timestamps and snippets returned from your lectures  
-- **Confidence Scoring**: Results ranked by accuracy (0–100%)  
-- **Auto-Snippets**: Convert retrieved lecture parts into mini-clips  
-- **Multi-modal Search**: Works across audio (speech), visuals (slides), and transcripts  
-
-### 🐦 Discord Collaboration (HootBot)
-- **HootBot Integration**: Connects HootHive with your study group’s Discord server  
-- **Lecture Sharing**: Post summaries, PDFs, and flashcards directly to a channel  
-- **Group Study Mode**: Collaborate on shared notes and highlight important parts together  
-- **Slash Commands**: e.g., `/hoothive search <lecture> <query>` to quickly retrieve answers  
-
-### ⚡ Real-time Features
-- **Bulk Processing Queue**: Upload multiple lectures and track their status  
-- **Live Progress Bars**: See upload and analysis progress for each lecture  
-- **Instant Q&A**: Low-latency answers to your questions  
-
----
-
-## 🛠️ Tech Stack
-
-- **Frontend**: Streamlit  
-- **AI / Multimodal**: TwelveLabs AI Platform  
-- **Video Processing**: MoviePy  
-- **Backend**: Python (FastAPI optional for batch APIs)  
-- **Config**: dotenv for environment variables  
-- **Integrations**: Discord.py (HootBot), MongoDB Atlas (lecture metadata & indexing), AWS/GCP storage  
-
----
-
-## 🚀 Quick Setup
-
-### 1. Prerequisites
-- Python 3.8+  
-- TwelveLabs account + API key  
-- Git  
-- (Optional) Discord bot token for HootBot  
-- (Optional) MongoDB Atlas for persistent lecture storage  
-
-### 2. Installation
-``
-# Clone repository
-git clone https://github.com/notzabir/Hack_Rice.git
-
-cd HootHive-Lecture-QA
-
-# Install dependencies
+```bash
+git clone <this repo>
+cd HootHive
+python3 -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
+cp .env.example .env   # then fill in API_KEY and INDEX_ID
+streamlit run app.py
+```
 
-HootHive Demo -
+Open http://localhost:8501. On startup, if `API_KEY`/`INDEX_ID` are missing
+or invalid the app shows a clear "Configuration Error" message via
+`st.error()` and stops — no stack trace.
 
-https://www.youtube.com/watch?v=aJLemxw8aEg
+TwelveLabs setup, if you don't have an account yet:
+1. Create an account at the [TwelveLabs Playground](https://playground.twelvelabs.io/).
+2. Create an index, selecting the Marengo 2.6 and Pegasus 1.1 models.
+3. Get your API key from the [dashboard](https://playground.twelvelabs.io/dashboard/api-key).
+4. Copy the index ID from the index's URL: `https://playground.twelvelabs.io/indexes/{index_id}`.
 
-## Features
+## Environment variables
 
-🎯 **Chapter Generation**: Automatically detect and create timestamps with highlights for video chapters.
+| Variable | Required | Purpose | Where to get it |
+|---|---|---|---|
+| `API_KEY` | Yes (or `TWELVE_LABS_API_KEY`) | TwelveLabs API key | https://playground.twelvelabs.io/dashboard/api-key |
+| `TWELVE_LABS_API_KEY` | Alternative to `API_KEY` | Same as above | Same as above |
+| `INDEX_ID` | Yes | TwelveLabs index to upload/search within | Index URL in the TwelveLabs Playground |
 
-🔍 **Content Segmentation**: Identify key points in the video based on its content.
+## Testing
 
-🚀 **Streamlined Navigation**: Enhance the viewing experience with clickable chapters for easier navigation.
-
-## Tech Stack
-
-- **Frontend**: Streamlit
-- **Backend**: Python
-- **Deployment**: Streamlit Cloud
-
-## Instructions on running project locally
-
-To run HootHive locally, follow these steps -
-
-### Step 1 - Clone the project
+`test_analysis.py`, `test_config.py`, `test_corrected_search.py`, and
+`test_search_api.py` are **manual smoke-test scripts, not an automated test
+suite**. Each one makes live calls to the TwelveLabs API (listing videos,
+searching, summarizing) using whatever `.env` credentials are present, and
+prints ✅/❌ to stdout rather than asserting — they do not fail the process
+on error, so they are not meaningful to run in CI. Run them individually,
+with real credentials in `.env` and at least one video already uploaded to
+your index:
 
 ```bash
-git clone https://github.com/notzabir/Hack_Rice.git
+python test_config.py            # sanity-checks API_KEY/INDEX_ID are set and valid
+python test_search_api.py        # exercises the search endpoint with sample queries
+python test_corrected_search.py  # exercises search + per-video filtering
+python test_analysis.py          # exercises summary/chapters/highlights/open-analysis generation
 ```
 
-Step 2 -
+Without credentials configured, each script prints a "missing credentials"
+message and exits cleanly (verified: no exceptions escape, no traceback).
 
-Install dependencies:
+## Deployment
 
-```bash
- cd Hack_Rice
+Build the production image: `docker build -t hoothive .`
+Run it: `docker run --env-file .env -p 8501:8501 hoothive`
+This container runs on any host (Fly.io, Render, a VPS with Docker) — see
+[DEPLOYMENT.md](../DEPLOYMENT.md) in the Projects root for the full walkthrough.
 
- pip install -r requirements.txt
-```
+## Known limitations
 
-Step 3 -
-
-Set up your Twelve Labs account -
-
-Create an account on the Twelve Labs Portal
-Navigate to the Twelve Labs Playground
-Create a new index, select Marengo 2.6 and Pegasus 1.1
-
-Step 4 -
-
-Get your API Key from the [Twelve Labs Dashboard](https://playground.twelvelabs.io/dashboard/api-key)
-Find your INDEX_ID in the URL of your created [index](https://playground.twelvelabs.io/indexes/{index_id})
-
-Step 5 -
-
-Configure the application with your API credentials:
-
-1. Copy the `.env.example` file to `.env`:
-
-```bash
-cp .env.example .env
-```
-
-2. Edit the `.env` file and add your credentials:
-
-```env
-API_KEY=your_twelvelabs_api_key_here
-INDEX_ID=your_index_id_here
-```
-
-**Important**: Never commit your `.env` file to version control. It's already included in `.gitignore`.
-
-Step 6 -
-
-Run the Streamlit application
-
-```bash
-  streamlit run app.py
-```
-
-Step 7 -
-
-Access the application at:
-
-```bash
-  http://localhost:8501/
-```
-
-
-
-
-## License
-
-[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](https://www.gnu.org/licenses/gpl-3.0)
+- All TwelveLabs-dependent behavior (upload, indexing, summary/chapter/
+  highlight generation, search, Q&A) is **unverified without a live
+  TwelveLabs API key and index** — this task validated install, compile,
+  container startup, and the graceful missing-config UX, but not actual
+  API responses.
+- `yt_dlp` downloads arbitrary user-supplied video URLs, which means
+  outbound network egress to third-party hosts from wherever this is
+  deployed — worth considering for sandboxing/network policy.
+- HLS snippet extraction (`create_analysis_video_snippet`) shells out to
+  the system `ffmpeg` binary (installed in both the Dockerfile and the
+  devcontainer for this reason); this code path is only exercised for
+  TwelveLabs HLS streaming URLs and was not reachable/testable without
+  live credentials.
+- This README previously advertised a Discord bot ("HootBot"), flashcard/
+  quiz builder, and PDF export as features. None of that exists in the
+  current code (`app.py`/`utils.py`) — this rewrite documents only what is
+  actually implemented.
