@@ -10,8 +10,9 @@ from twelvelabs import TwelveLabs
 # Load environment variables
 load_dotenv()
 
-API_KEY = os.getenv("TWELVE_LABS_API_KEY")
-INDEX_ID = os.getenv("TWELVE_LABS_INDEX_ID")
+# Must match utils.py's env var names: API_KEY (or TWELVE_LABS_API_KEY), INDEX_ID
+API_KEY = os.getenv("API_KEY") or os.getenv("TWELVE_LABS_API_KEY")
+INDEX_ID = os.getenv("INDEX_ID")
 
 def test_corrected_search():
     """Test the corrected search implementation."""

@@ -15,17 +15,17 @@ def test_configuration():
     # Load environment variables
     load_dotenv()
     
-    # Check for required environment variables
-    api_key = os.getenv("TWELVE_LABS_API_KEY")
-    index_id = os.getenv("TWELVE_LABS_INDEX_ID")
-    
+    # Check for required environment variables (must match utils.py: API_KEY/TWELVE_LABS_API_KEY, INDEX_ID)
+    api_key = os.getenv("API_KEY") or os.getenv("TWELVE_LABS_API_KEY")
+    index_id = os.getenv("INDEX_ID")
+
     if not api_key:
-        print("❌ TWELVE_LABS_API_KEY not found in environment variables")
+        print("❌ API_KEY (or TWELVE_LABS_API_KEY) not found in environment variables")
         print("   Please add your API key to the .env file")
         return False
-    
+
     if not index_id:
-        print("❌ TWELVE_LABS_INDEX_ID not found in environment variables")
+        print("❌ INDEX_ID not found in environment variables")
         print("   Please add your index ID to the .env file")
         return False
     
@@ -76,7 +76,7 @@ def main():
         print("💥 Configuration test failed. Please check the error messages above.")
         print("   Make sure you have:")
         print("   1. Created a .env file with your API credentials")
-        print("   2. Set TWELVE_LABS_API_KEY and TWELVE_LABS_INDEX_ID")
+        print("   2. Set API_KEY (or TWELVE_LABS_API_KEY) and INDEX_ID")
         print("   3. Verified your API key and index ID are correct")
 
 if __name__ == "__main__":
