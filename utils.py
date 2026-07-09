@@ -1,4 +1,5 @@
 import os
+import uuid
 import requests
 from moviepy.editor import VideoFileClip
 from twelvelabs import TwelveLabs
@@ -234,7 +235,7 @@ def parse_segments(segment_text):
 
 # Utiltiy function to segment the video
 def create_video_segments(video_url, segment_info):
-    full_video = "full_video.mp4"
+    full_video = f"full_video_{uuid.uuid4().hex}.mp4"
     segments = parse_segments(segment_info)
 
     try:
@@ -331,9 +332,6 @@ def get_video_info(client, video_id):
             'name': f"Video {video_id[:8]}...",
             'duration': 0
         }
-        
-    except Exception as e:
-        raise Exception(f"Error searching video content: {str(e)}")
 
 
 def create_qa_video_snippet(video_url, start_time, end_time, query, snippet_index=1):
@@ -350,8 +348,8 @@ def create_qa_video_snippet(video_url, start_time, end_time, query, snippet_inde
         end_mm_ss = seconds_to_mmss(end_time)
         output_filename = f"qa_snippet_{snippet_index:02d}_{clean_query}_{start_mm_ss}-{end_mm_ss}.mp4"
         
-        # Download and trim video
-        temp_video = "temp_qa_video.mp4"
+        # Download and trim video (session-scoped filename to avoid concurrent-session collisions)
+        temp_video = f"temp_qa_video_{uuid.uuid4().hex}.mp4"
         download_video(video_url, temp_video)
         trim_video(temp_video, output_filename, start_time, end_time)
         
@@ -924,8 +922,8 @@ def create_analysis_video_snippet(video_url, start_time, end_time, title, snippe
             except Exception as e:
                 raise Exception(f"Could not create snippet from HLS stream: {str(e)}")
         else:
-            # Handle regular video URLs (YouTube, etc.)
-            temp_video = f"temp_{snippet_type}_video.mp4"
+            # Handle regular video URLs (YouTube, etc.) — session-scoped filename to avoid collisions
+            temp_video = f"temp_{snippet_type}_video_{uuid.uuid4().hex}.mp4"
             download_video(video_url, temp_video)
             trim_video(temp_video, output_filename, start_time, end_time)
             
